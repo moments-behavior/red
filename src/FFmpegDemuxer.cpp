@@ -563,6 +563,16 @@ FFmpegDemuxer::FFmpegDemuxer(AVFormatContext *fmtcx) : fmtc(fmtcx) {
     timebase = (double)fmtc->streams[videoStream]->time_base.num /
                (double)fmtc->streams[videoStream]->time_base.den;
     eChromaFormat = (AVPixelFormat)fmtc->streams[videoStream]->codecpar->format;
+    // An FFmpeg build with no software AV1 decoder cannot probe the pixel
+    // format, though the stream demuxes and NVDEC decodes it fine. Take the
+    // bit depth from the av1C box (byte 2, bit 6 = high_bitdepth) and assume
+    // 4:2:0, which is all NVENC writes for AV1.
+    if (eVideoCodec == AV_CODEC_ID_AV1 && eChromaFormat == AV_PIX_FMT_NONE) {
+        const AVCodecParameters *par = fmtc->streams[videoStream]->codecpar;
+        bool high_bitdepth = par->extradata && par->extradata_size >= 4 &&
+                             (par->extradata[2] & 0x40);
+        eChromaFormat = high_bitdepth ? AV_PIX_FMT_YUV420P10 : AV_PIX_FMT_YUV420P;
+    }
     nb_frames = fmtc->streams[videoStream]->nb_frames;
     color_space = fmtc->streams[videoStream]->codecpar->color_space;
     color_range = fmtc->streams[videoStream]->codecpar->color_range;
@@ -585,7 +595,7 @@ FFmpegDemuxer::FFmpegDemuxer(AVFormatContext *fmtcx) : fmtc(fmtcx) {
     // Initialize Annex.B BSF;
     const string bfs_name = is_mp4H264   ? "h264_mp4toannexb"
                             : is_mp4HEVC ? "hevc_mp4toannexb"
-                            : is_VP9     ? string()
+                            : (is_VP9 || eVideoCodec == AV_CODEC_ID_AV1) ? string()
                                          : "unknown";
 
     if (!bfs_name.empty()) {

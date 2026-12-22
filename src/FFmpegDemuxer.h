@@ -252,6 +252,8 @@ inline cudaVideoCodec FFmpeg2NvCodecId(AVCodecID id) {
         return cudaVideoCodec_VP8;
     case AV_CODEC_ID_VP9:
         return cudaVideoCodec_VP9;
+    case AV_CODEC_ID_AV1:
+        return cudaVideoCodec_AV1;
     case AV_CODEC_ID_MJPEG:
         return cudaVideoCodec_JPEG;
     default:
