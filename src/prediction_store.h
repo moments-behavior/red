@@ -206,7 +206,17 @@ struct PredictionReader {
                                       MAP_PRIVATE, fd, 0);
         ::close(fd);
         if (data_ == MAP_FAILED) { data_ = nullptr; file_size_ = 0; return false; }
-        madvise((void *)data_, file_size_, MADV_RANDOM);
+        // Deliberately NOT MADV_RANDOM. That suits the video overlay (one
+        // random frame per displayed frame), but the store's other consumers --
+        // pose_stats_build() and the bout filter -- walk EVERY stored frame in
+        // order, and MADV_RANDOM switches off kernel readahead for them too.
+        // On a local disk the page cache hides the cost; on a network share it
+        // degrades to one ~4 KiB round trip per page. Measured on a 260 MB
+        // store over CIFS (PRFS): 10 MiB/s with MADV_RANDOM vs 780 MiB/s with
+        // default readahead -- 77x, i.e. ~25 s of frozen UI opening Pose Stats,
+        // and minutes on the multi-million-frame recordings. Default readahead
+        // also helps the overlay during playback, which walks frames forward.
+        madvise((void *)data_, file_size_, MADV_NORMAL);
         return parse_header();
 #endif
     }

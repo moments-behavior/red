@@ -70,6 +70,11 @@ struct ProjectManager {
     // whenever the user opens/closes the panel. The panel's docking geometry
     // persists separately via the project's imgui_layout.ini.
     bool show_jarvis_predict = false;
+
+    // Same contract for the Pose Stats panel (the prediction-confidence
+    // timeline). Projects generated for batch review want it up on open, so the
+    // confidence trace is visible without a trip through the View menu.
+    bool show_pose_stats = false;
     AnnotationConfig annotation_config; // annotation capabilities
 
     // JARVIS models imported into this project
@@ -158,6 +163,7 @@ inline void to_json(nlohmann::json &j, const ProjectManager &p) {
                        {"pump_offset_ms", p.pump_offset_ms},
                        {"pump_show_pulls", p.pump_show_pulls},
                        {"show_jarvis_predict", p.show_jarvis_predict},
+                       {"show_pose_stats", p.show_pose_stats},
                        {"annotation_config", p.annotation_config},
                        {"jarvis_models", p.jarvis_models},
                        {"active_jarvis_model", p.active_jarvis_model},
@@ -184,6 +190,7 @@ inline void from_json(const nlohmann::json &j, ProjectManager &p) {
     p.pump_offset_ms = j.value("pump_offset_ms", 0.0f);
     p.pump_show_pulls = j.value("pump_show_pulls", false);
     p.show_jarvis_predict = j.value("show_jarvis_predict", false);
+    p.show_pose_stats = j.value("show_pose_stats", false);
     if (j.contains("annotation_config"))
         p.annotation_config = j["annotation_config"].get<AnnotationConfig>();
     if (j.contains("jarvis_models"))

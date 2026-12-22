@@ -508,6 +508,7 @@ int main(int argc, char **argv) {
                     on_project_loaded(ctx, print_metadata, print_summary);
                     // Reopen the JARVIS Predict panel if it was open last time.
                     win.jarvis_predict.show = pm.show_jarvis_predict;
+                    win.pose_stats.show = pm.show_pose_stats;
                 } else
                     popups.pushError(err);
             }
@@ -847,6 +848,18 @@ int main(int argc, char **argv) {
 
         // Draw all registered panels
         panels.drawAll();
+
+        // Persist the Pose Stats panel's open/closed state per-project, the
+        // same contract jarvis_predict_window.h applies to its own panel.
+        // DrawPanel flips .show to false when the user closes the window (X);
+        // the View menu sets it true. Done here rather than inside
+        // DrawPoseStatsWindow because that helper takes no AppContext.
+        if (!pm.project_path.empty() && pm.show_pose_stats != win.pose_stats.show) {
+            pm.show_pose_stats = win.pose_stats.show;
+            save_project_manager_json(
+                pm, std::filesystem::path(pm.project_path) /
+                        (pm.project_name + ".redproj"));
+        }
 
         // Pose Stats: double-click-to-seek request.
         if (win.pose_stats.seek_requested) {

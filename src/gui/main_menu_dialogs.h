@@ -207,6 +207,7 @@ inline void HandleMainMenuDialogs(
                         on_project_loaded(ctx, print_metadata_fn, print_summary_fn);
                         // Reopen the JARVIS Predict panel if it was open last time.
                         win.jarvis_predict.show = pm.show_jarvis_predict;
+                        win.pose_stats.show = pm.show_pose_stats;
                     } else
                         popups.pushError(err);
                 }
@@ -265,6 +266,7 @@ inline void HandleMainMenuDialogs(
                     on_project_loaded(ctx, print_metadata_fn, print_summary_fn);
                     // Reopen the JARVIS Predict panel if it was open last time.
                     win.jarvis_predict.show = pm.show_jarvis_predict;
+                    win.pose_stats.show = pm.show_pose_stats;
                 } else
                     popups.pushError(err);
             }
